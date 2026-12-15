@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>행사 참여 안내</title>
+<meta name="claude:search" content="학생 참여 행사에서 만족도 조사와 소감문 제출을 순서대로 안내하는 페이지입니다. 학생은 1단계 만족도 조사를 마친 뒤 완료를 확인하면 2단계 소감문 제출 창이 열립니다. 노란 바탕에 두 개의 단계 카드가 있는 모바일용 참여 체크리스트입니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;700;900&display=swap">
+<style>
+/* Layout: full-width yellow band with title, then two stacked step cards like a school handout checklist */
+:root{color-scheme:light dark;
+--bg:light-dark(#fffaf0,#16130b);
+--band:light-dark(#ffd23f,#3a2f08);
+--ink:light-dark(#1d1a12,#f6f0de);
+--soft:light-dark(#6b6350,#b9ae90);
+--card:light-dark(#ffffff,#221d10);
+--line:light-dark(#eadfbf,#3d3420);
+--accent:light-dark(#1f4fd8,#8fb0ff);
+--accent-ink:light-dark(#ffffff,#0d1430);
+--ok:light-dark(#178a4c,#5fd39a);
+--lock:light-dark(#efe9d8,#2a2416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{background:var(--band);margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 40px);padding-bottom:56px}
+.wrap{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1{font:900 clamp(32px,8vw,44px)/1.1 "Noto Sans KR",sans-serif;margin:0 0 12px;text-wrap:balance}
+.lead{margin:0;font-family:"Gowun Dodum","Noto Sans KR",sans-serif;font-size:17px}
+main{margin-top:-32px;display:grid;gap:16px;padding-bottom:48px}
+.step{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:22px 20px;display:grid;gap:14px}
+.step.locked{background:var(--lock);border-style:dashed}
+.step.done{border-color:var(--ok)}
+.head{display:flex;align-items:center;gap:12px}
+.num{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:var(--ink);color:var(--bg)}
+.done .num{background:var(--ok)}
+.locked .num{background:var(--soft)}
+h2{margin:0;font-size:20px;line-height:1.3}
+.state{font-size:14px;color:var(--soft);margin:0}
+.done .state{color:var(--ok);font-weight:700}
+p{margin:0}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;padding:12px 18px;border-radius:12px;font:700 17px "Noto Sans KR",sans-serif;text-decoration:none;border:0;cursor:pointer;width:100%}
+.primary{background:var(--accent);color:var(--accent-ink)}
+.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+label{display:flex;gap:10px;align-items:flex-start;font-size:16px;cursor:pointer}
+input[type=checkbox]{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--accent)}
+.wait{background:var(--card);border-radius:12px;padding:14px 16px;font-family:"Gowun Dodum","Noto Sans KR",sans-serif}
+.reset{background:none;border:0;color:var(--soft);font:14px "Noto Sans KR",sans-serif;text-decoration:underline;cursor:pointer;justify-self:center;min-height:44px}
+@media (prefers-reduced-motion:no-preference){.step{transition:background .25s,border-color .25s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <h1>행사 참여 두 단계</h1>
+  <p class="lead">만족도 조사를 먼저 마치면 소감문 제출 창이 열려요. 순서대로 진행해 주세요.</p>
+</div></header>
+
+<main class="wrap">
+  <section class="step" id="s1">
+    <div class="head"><span class="num">1</span><div><h2>만족도 조사</h2><p class="state" id="s1state">진행 전</p></div></div>
+    <p>아래 버튼을 눌러 설문에 참여하고, 마지막 <b>제출</b> 버튼까지 꼭 눌러 주세요. 다 끝나면 이 화면으로 돌아오세요.</p>
+    <a class="btn primary" id="surveyBtn" href="https://ksurv.kr/akM3PTc2PTk" target="_blank" rel="noopener">만족도 조사 하러 가기</a>
+    <div id="confirmBox" hidden>
+      <label for="chk"><input type="checkbox" id="chk"> 설문을 끝까지 작성하고 제출 버튼을 눌렀어요.</label>
+    </div>
+    <button class="btn ghost" id="doneBtn" type="button" hidden disabled>설문 완료, 소감문 열기</button>
+  </section>
+
+  <section class="step locked" id="s2">
+    <div class="head"><span class="num">2</span><div><h2>소감문 제출</h2><p class="state" id="s2state">1단계를 마치면 열려요</p></div></div>
+    <p id="s2text">만족도 조사를 완료하면 이곳에 소감문 제출 버튼이 나타납니다.</p>
+    <a class="btn primary" id="essayBtn" href="#" target="_blank" rel="noopener" hidden>소감문 제출하러 가기</a>
+    <p class="wait" id="essayWait" hidden>소감문 제출 창은 선생님이 곧 열어 드릴 거예요. 잠시 후 이 페이지를 다시 열어 주세요.</p>
+  </section>
+
+  <button class="reset" id="reset" type="button">처음부터 다시 하기</button>
+</main>
+
+<script>
+{
+  // 소감문 링크가 준비되면 아래 따옴표 안에 주소를 넣으세요.
+  const ESSAY_URL = "https://forms.gle/4kG5YDf1eyJJFgvKA";
+  const KEY = "event-steps-v1";
+  const $ = id => document.getElementById(id);
+  let st = {opened:false, done:false};
+  try { st = Object.assign(st, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
+
+  function render() {
+    $("confirmBox").hidden = !st.opened || st.done;
+    $("doneBtn").hidden = !st.opened || st.done;
+    $("doneBtn").disabled = !$("chk").checked;
+    $("s1").classList.toggle("done", st.done);
+    $("s1state").textContent = st.done ? "완료했어요" : st.opened ? "설문 작성 중" : "진행 전";
+    $("surveyBtn").textContent = st.done ? "설문 다시 보기" : st.opened ? "설문 창 다시 열기" : "만족도 조사 하러 가기";
+    $("surveyBtn").className = st.done ? "btn ghost" : "btn primary";
+
+    $("s2").classList.toggle("locked", !st.done);
+    $("s2state").textContent = st.done ? (ESSAY_URL ? "지금 제출할 수 있어요" : "준비 중") : "1단계를 마치면 열려요";
+    $("s2text").hidden = st.done;
+    $("essayBtn").hidden = !(st.done && ESSAY_URL);
+    if (ESSAY_URL) $("essayBtn").href = ESSAY_URL;
+    $("essayWait").hidden = !(st.done && !ESSAY_URL);
+  }
+
+  $("surveyBtn").addEventListener("click", () => { st.opened = true; save(); render(); });
+  $("chk").addEventListener("change", render);
+  $("doneBtn").addEventListener("click", () => { if (!$("chk").checked) return; st.done = true; save(); render(); $("s2").scrollIntoView({behavior:"smooth", block:"center"}); });
+  $("reset").addEventListener("click", () => { st = {opened:false, done:false}; $("chk").checked = false; save(); render(); });
+  render();
+}
+</script>
+</body>
+</html>
